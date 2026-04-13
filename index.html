@@ -1,61 +1,139 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Générateur de Favicon Pro</title>
-    <!-- Polices & Icônes -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Générateur de Favicon Pro+</title>
+    
+    <!-- Polices Google Fonts étendues -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;700&family=Open+Sans:wght@400;700&family=Montserrat:wght@400;700&family=Poppins:wght@400;700&family=Lato:wght@400;700&family=Playfair+Display:wght@700&family=Oswald:wght@500&family=Raleway:wght@500&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
     <!-- Librairies -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    
     <style>
+        /* ===== VARIABLES & THÈMES ===== */
+        :root {
+            --bg-gradient-start: #667eea;
+            --bg-gradient-end: #764ba2;
+            --card-bg: rgba(255,255,255,0.95);
+            --text-primary: #1f2937;
+            --text-secondary: #4b5563;
+            --border-light: #e5e7eb;
+            --shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            --btn-primary: linear-gradient(135deg, #667eea, #764ba2);
+            --accent: #764ba2;
+            --panel-bg: white;
+            --upload-bg: #fafafa;
+            --emoji-btn-bg: #f3f4f6;
+            --code-bg: #1e293b;
+            --code-text: #e2e8f0;
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient-start: #1a1a2e;
+            --bg-gradient-end: #16213e;
+            --card-bg: rgba(30, 30, 46, 0.95);
+            --text-primary: #f0f0f0;
+            --text-secondary: #b0b0b0;
+            --border-light: #2a2a4a;
+            --shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+            --btn-primary: linear-gradient(135deg, #0f3460, #533483);
+            --accent: #533483;
+            --panel-bg: #1e1e2e;
+            --upload-bg: #2a2a3c;
+            --emoji-btn-bg: #2a2a3c;
+            --code-bg: #0f0f1a;
+            --code-text: #d4d4d4;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
         }
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
             min-height: 100vh;
             padding: 30px 20px;
             display: flex;
             align-items: center;
             justify-content: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         .container {
-            max-width: 1300px;
+            max-width: 1400px;
             width: 100%;
-            background: rgba(255,255,255,0.95);
+            background: var(--card-bg);
             backdrop-filter: blur(10px);
-            border-radius: 32px;
-            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            border-radius: 36px;
+            box-shadow: var(--shadow);
             padding: 40px;
-            transition: all 0.3s ease;
+            border: 1px solid var(--border-light);
+        }
+
+        /* En-tête avec mode sombre */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
         }
 
         h1 {
             font-size: 2.5rem;
             font-weight: 700;
-            background: linear-gradient(135deg, #667eea, #764ba2);
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            margin-bottom: 8px;
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
+        .theme-toggle {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .theme-toggle i {
+            font-size: 1.2rem;
+        }
+
         .subtitle {
-            color: #4b5563;
+            color: var(--text-secondary);
             margin-bottom: 32px;
             font-size: 1.1rem;
-            border-left: 4px solid #764ba2;
+            border-left: 4px solid var(--accent);
             padding-left: 16px;
         }
 
@@ -69,23 +147,20 @@
 
         .source-card {
             flex: 1;
-            background: white;
-            border-radius: 20px;
+            background: var(--panel-bg);
+            border-radius: 24px;
             padding: 20px;
             box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
             border: 2px solid transparent;
             transition: all 0.2s;
             cursor: pointer;
+            color: var(--text-primary);
         }
 
         .source-card.active {
-            border-color: #764ba2;
-            box-shadow: 0 10px 15px -3px rgba(118, 75, 162, 0.2);
+            border-color: var(--accent);
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.2);
             transform: translateY(-2px);
-        }
-
-        .source-card input[type="radio"] {
-            display: none;
         }
 
         .source-card-header {
@@ -97,16 +172,10 @@
 
         .source-card-header i {
             font-size: 28px;
-            color: #764ba2;
-            background: #f3e8ff;
+            color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 20%, transparent);
             padding: 10px;
             border-radius: 14px;
-        }
-
-        .source-card-header h3 {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: #1f2937;
         }
 
         /* Panneaux */
@@ -118,42 +187,35 @@
         }
 
         .panel {
-            background: white;
-            border-radius: 20px;
+            background: var(--panel-bg);
+            border-radius: 24px;
             padding: 24px;
             box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
-            border: 1px solid #f0f0f0;
+            border: 1px solid var(--border-light);
+            color: var(--text-primary);
         }
 
         .panel h4 {
             font-size: 1.2rem;
             margin-bottom: 20px;
-            color: #374151;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
-        /* Upload */
         .upload-area {
-            border: 2px dashed #d1d5db;
+            border: 2px dashed var(--border-light);
             border-radius: 16px;
             padding: 30px 20px;
             text-align: center;
             cursor: pointer;
             transition: all 0.2s;
-            background: #fafafa;
+            background: var(--upload-bg);
         }
 
         .upload-area:hover {
-            border-color: #764ba2;
-            background: #f3e8ff;
-        }
-
-        .upload-icon {
-            font-size: 40px;
-            color: #6b7280;
-            margin-bottom: 12px;
+            border-color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 10%, var(--upload-bg));
         }
 
         .preview-image {
@@ -164,7 +226,6 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
-        /* Formulaires */
         .form-group {
             margin-bottom: 18px;
         }
@@ -172,34 +233,20 @@
         .form-group label {
             display: block;
             font-weight: 500;
-            color: #4b5563;
+            color: var(--text-secondary);
             margin-bottom: 6px;
-            font-size: 0.9rem;
         }
 
         .form-control {
             width: 100%;
             padding: 10px 14px;
-            border: 1px solid #e5e7eb;
+            border: 1px solid var(--border-light);
             border-radius: 12px;
             font-size: 1rem;
-            transition: border 0.2s;
-            background: white;
+            background: var(--panel-bg);
+            color: var(--text-primary);
         }
 
-        .form-control:focus {
-            outline: none;
-            border-color: #764ba2;
-            box-shadow: 0 0 0 3px rgba(118,75,162,0.1);
-        }
-
-        .color-input {
-            padding: 4px;
-            height: 44px;
-            cursor: pointer;
-        }
-
-        /* Emoji Grid */
         .emoji-grid {
             display: grid;
             grid-template-columns: repeat(6, 1fr);
@@ -208,17 +255,18 @@
         }
 
         .emoji-btn {
-            background: #f3f4f6;
-            border: 1px solid #e5e7eb;
+            background: var(--emoji-btn-bg);
+            border: 1px solid var(--border-light);
             border-radius: 10px;
             padding: 8px 0;
             font-size: 24px;
             cursor: pointer;
             transition: all 0.1s;
+            color: var(--text-primary);
         }
 
         .emoji-btn:hover {
-            background: #764ba2;
+            background: var(--accent);
             color: white;
             transform: scale(1.05);
         }
@@ -227,13 +275,6 @@
             font-size: 48px;
             text-align: center;
             margin: 10px 0;
-        }
-
-        /* Aperçu canvas */
-        .canvas-preview {
-            display: flex;
-            justify-content: center;
-            margin: 15px 0;
         }
 
         canvas {
@@ -258,14 +299,14 @@
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea, #764ba2);
+            background: var(--btn-primary);
             color: white;
-            box-shadow: 0 8px 16px -4px rgba(118,75,162,0.3);
+            box-shadow: 0 8px 16px -4px rgba(0,0,0,0.2);
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 20px -6px rgba(118,75,162,0.4);
+            box-shadow: 0 12px 20px -6px rgba(0,0,0,0.3);
         }
 
         .btn-success {
@@ -274,8 +315,9 @@
         }
 
         .btn-secondary {
-            background: #f3f4f6;
-            color: #1f2937;
+            background: var(--emoji-btn-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-light);
         }
 
         .action-bar {
@@ -283,12 +325,12 @@
             margin: 20px 0 30px;
         }
 
-        /* Résultats */
         .result-section {
-            background: #fafafa;
+            background: var(--upload-bg);
             border-radius: 24px;
             padding: 30px;
             margin-top: 20px;
+            border: 1px solid var(--border-light);
         }
 
         .preview-grid {
@@ -307,7 +349,7 @@
             display: block;
             margin-top: 5px;
             font-size: 0.8rem;
-            color: #6b7280;
+            color: var(--text-secondary);
         }
 
         .download-area {
@@ -319,14 +361,14 @@
         }
 
         .html-code {
-            background: #1e293b;
+            background: var(--code-bg);
             padding: 20px;
             border-radius: 16px;
             overflow-x: auto;
         }
 
         .html-code pre {
-            color: #e2e8f0;
+            color: var(--code-text);
             font-family: 'Courier New', monospace;
             margin: 0;
         }
@@ -343,61 +385,67 @@
 </head>
 <body>
 <div class="container">
-    <h1>
-        <i class="fas fa-magic"></i>
-        Favicon Generator Pro
-    </h1>
-    <div class="subtitle">Créez des favicons parfaits pour tous les navigateurs et appareils</div>
+    <div class="header">
+        <h1>
+            <i class="fas fa-magic"></i>
+            Favicon Generator Pro+
+        </h1>
+        <div class="theme-toggle" id="themeToggle">
+            <i class="fas fa-sun"></i>
+            <span>Mode clair</span>
+        </div>
+    </div>
+    <div class="subtitle">Créez des favicons animés, adaptatifs et élégants pour tous les navigateurs</div>
 
-    <!-- Sélecteur de source actif -->
+    <!-- Sélecteur de source -->
     <div class="source-selector">
         <label class="source-card" id="card-image">
-            <input type="radio" name="source" value="image" checked>
+            <input type="radio" name="source" value="image" checked hidden>
             <div class="source-card-header">
                 <i class="fas fa-image"></i>
                 <h3>Image</h3>
             </div>
-            <p style="color:#6b7280;">JPG, PNG, SVG</p>
+            <p style="color:var(--text-secondary);">JPG, PNG, SVG, GIF</p>
         </label>
         <label class="source-card" id="card-text">
-            <input type="radio" name="source" value="text">
+            <input type="radio" name="source" value="text" hidden>
             <div class="source-card-header">
                 <i class="fas fa-font"></i>
                 <h3>Texte</h3>
             </div>
-            <p style="color:#6b7280;">Personnalisez la police</p>
+            <p style="color:var(--text-secondary);">10 polices au choix</p>
         </label>
         <label class="source-card" id="card-emoji">
-            <input type="radio" name="source" value="emoji">
+            <input type="radio" name="source" value="emoji" hidden>
             <div class="source-card-header">
                 <i class="far fa-smile"></i>
                 <h3>Emoji</h3>
             </div>
-            <p style="color:#6b7280;">Choisissez parmi une sélection</p>
+            <p style="color:var(--text-secondary);">30+ emojis populaires</p>
         </label>
     </div>
 
-    <!-- Panneaux de configuration -->
+    <!-- Panneaux -->
     <div class="sources-container">
-        <!-- Image Panel -->
+        <!-- Image -->
         <div class="panel" id="panel-image">
-            <h4><i class="fas fa-cloud-upload-alt"></i> Importer une image</h4>
+            <h4><i class="fas fa-cloud-upload-alt"></i> Importer</h4>
             <div class="upload-area" id="dropZone">
-                <input type="file" id="imageInput" accept="image/png, image/jpeg, image/svg+xml" hidden>
+                <input type="file" id="imageInput" accept="image/png, image/jpeg, image/svg+xml, image/gif" hidden>
                 <div class="upload-placeholder">
                     <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
                     <p style="font-weight:500;">Glissez-déposez ou cliquez</p>
-                    <p style="font-size:0.85rem; color:#6b7280;">PNG, JPG, SVG</p>
+                    <p style="font-size:0.85rem; color:var(--text-secondary);">PNG, JPG, SVG, GIF (animé supporté)</p>
                 </div>
                 <img id="imagePreview" class="preview-image" style="display:none;">
             </div>
         </div>
 
-        <!-- Texte Panel -->
+        <!-- Texte -->
         <div class="panel" id="panel-text">
-            <h4><i class="fas fa-text-height"></i> Texte personnalisé</h4>
+            <h4><i class="fas fa-text-height"></i> Texte</h4>
             <div class="form-group">
-                <label>Texte (1-3 caractères)</label>
+                <label>Texte (1-3)</label>
                 <input type="text" id="textInput" value="A" maxlength="3" class="form-control">
             </div>
             <div class="form-group">
@@ -407,17 +455,20 @@
                     <option value="Roboto">Roboto</option>
                     <option value="Open Sans">Open Sans</option>
                     <option value="Montserrat">Montserrat</option>
-                    <option value="Arial">Arial</option>
-                    <option value="Georgia">Georgia</option>
-                    <option value="Impact">Impact</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Lato">Lato</option>
+                    <option value="Playfair Display">Playfair Display</option>
+                    <option value="Oswald">Oswald</option>
+                    <option value="Raleway">Raleway</option>
+                    <option value="Pacifico">Pacifico</option>
                 </select>
             </div>
             <div class="form-group">
-                <label>Couleur de fond</label>
+                <label>Fond</label>
                 <input type="color" id="textBgColor" value="#3b82f6" class="form-control color-input">
             </div>
             <div class="form-group">
-                <label>Couleur du texte</label>
+                <label>Texte</label>
                 <input type="color" id="textColor" value="#ffffff" class="form-control color-input">
             </div>
             <div class="canvas-preview">
@@ -425,15 +476,13 @@
             </div>
         </div>
 
-        <!-- Emoji Panel -->
+        <!-- Emoji -->
         <div class="panel" id="panel-emoji">
-            <h4><i class="far fa-smile-wink"></i> Choisir un emoji</h4>
+            <h4><i class="far fa-smile-wink"></i> Emoji</h4>
             <div class="selected-emoji-display" id="selectedEmojiDisplay">😊</div>
-            <div class="emoji-grid" id="emojiGrid">
-                <!-- Rempli dynamiquement en JS -->
-            </div>
+            <div class="emoji-grid" id="emojiGrid"></div>
             <div class="form-group" style="margin-top:20px;">
-                <label>Couleur de fond</label>
+                <label>Fond</label>
                 <input type="color" id="emojiBgColor" value="#f59e0b" class="form-control color-input">
             </div>
             <div class="canvas-preview">
@@ -442,14 +491,16 @@
         </div>
     </div>
 
-    <!-- Bouton Générer -->
+    <!-- Action -->
     <div class="action-bar">
         <button id="generateBtn" class="btn btn-primary"><i class="fas fa-wand-magic-sparkles"></i> Générer le favicon</button>
     </div>
 
     <!-- Résultats -->
     <div class="result-section" id="resultSection" style="display:none;">
-        <h3 style="display:flex; align-items:center; gap:8px; margin-bottom:20px;"><i class="fas fa-check-circle" style="color:#10b981;"></i> Votre pack favicon est prêt</h3>
+        <h3 style="display:flex; align-items:center; gap:8px; margin-bottom:20px; color:var(--text-primary);">
+            <i class="fas fa-check-circle" style="color:#10b981;"></i> Votre pack favicon est prêt
+        </h3>
         <div class="preview-grid" id="previewGrid"></div>
         <div class="download-area">
             <button id="downloadBtn" class="btn btn-success"><i class="fas fa-download"></i> Télécharger ZIP</button>
@@ -461,40 +512,57 @@
     </div>
 </div>
 
-
 <script>
     (function(){
         "use strict";
 
-        // ---------- Éléments DOM ----------
+        // ========== THÈME SOMBRE ==========
+        const html = document.documentElement;
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        const themeText = themeToggle.querySelector('span');
+        
+        function setTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            if (theme === 'dark') {
+                themeIcon.className = 'fas fa-moon';
+                themeText.textContent = 'Mode sombre';
+            } else {
+                themeIcon.className = 'fas fa-sun';
+                themeText.textContent = 'Mode clair';
+            }
+        }
+        
+        const savedTheme = localStorage.getItem('theme') || 
+                          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        setTheme(savedTheme);
+        
+        themeToggle.addEventListener('click', () => {
+            const current = html.getAttribute('data-theme');
+            setTheme(current === 'light' ? 'dark' : 'light');
+        });
+
+        // ========== ÉLÉMENTS DOM ==========
         const radioCards = document.querySelectorAll('.source-card');
         const radioInputs = document.querySelectorAll('input[name="source"]');
-        const panels = {
-            image: document.getElementById('panel-image'),
-            text: document.getElementById('panel-text'),
-            emoji: document.getElementById('panel-emoji')
-        };
-
-        // Image
+        
         const dropZone = document.getElementById('dropZone');
         const imageInput = document.getElementById('imageInput');
         const imagePreview = document.getElementById('imagePreview');
         const uploadPlaceholder = document.querySelector('.upload-placeholder');
-
-        // Texte
+        
         const textInput = document.getElementById('textInput');
         const fontSelect = document.getElementById('fontSelect');
         const textBgColor = document.getElementById('textBgColor');
         const textColor = document.getElementById('textColor');
         const textPreviewCanvas = document.getElementById('textPreviewCanvas');
-
-        // Emoji
+        
         const emojiGrid = document.getElementById('emojiGrid');
         const selectedEmojiDisplay = document.getElementById('selectedEmojiDisplay');
         const emojiBgColor = document.getElementById('emojiBgColor');
         const emojiPreviewCanvas = document.getElementById('emojiPreviewCanvas');
-
-        // Résultats
+        
         const generateBtn = document.getElementById('generateBtn');
         const resultSection = document.getElementById('resultSection');
         const previewGrid = document.getElementById('previewGrid');
@@ -502,13 +570,14 @@
         const copyHtmlBtn = document.getElementById('copyHtmlBtn');
         const htmlCodeDisplay = document.getElementById('htmlCodeDisplay');
 
-        // Variables globales
-        let currentSourceImage = null; // ImageBitmap ou HTMLImageElement
+        let currentSourceImage = null; // Peut être HTMLImageElement ou {element, isGif, gifFrames?}
         let generatedBlobs = {};
         let activeSource = 'image';
         let selectedEmoji = '😊';
+        let isGif = false;
+        let gifBlob = null;
 
-        // ---------- Initialisation des cartes radio ----------
+        // ========== INIT SOURCE CARDS ==========
         function updateActiveCard() {
             radioCards.forEach(card => {
                 const radio = card.querySelector('input[type="radio"]');
@@ -523,8 +592,8 @@
         radioInputs.forEach(r => r.addEventListener('change', updateActiveCard));
         updateActiveCard();
 
-        // ---------- Liste des emojis populaires ----------
-        const emojiList = ['😊','😂','❤️','👍','😍','🔥','🎉','✨','⭐','⚡','💡','📌','🔔','🎨','🚀','💻','📱','🌍','☀️','🌈','🍕','🎂','🏆','💎'];
+        // ========== EMOJI LIST ==========
+        const emojiList = ['😊','😂','❤️','👍','😍','🔥','🎉','✨','⭐','⚡','💡','📌','🔔','🎨','🚀','💻','📱','🌍','☀️','🌈','🍕','🎂','🏆','💎','🐶','🐱','🦊','🐼','🌺'];
         function renderEmojiGrid() {
             emojiGrid.innerHTML = '';
             emojiList.forEach(emo => {
@@ -541,7 +610,7 @@
         }
         renderEmojiGrid();
 
-        // ---------- Aperçus en direct ----------
+        // ========== APERÇUS ==========
         function updateTextPreview() {
             const ctx = textPreviewCanvas.getContext('2d');
             const text = textInput.value.trim() || 'A';
@@ -577,13 +646,13 @@
         updateTextPreview();
         updateEmojiPreview();
 
-        // ---------- Upload d'image (support SVG) ----------
+        // ========== UPLOAD (support GIF) ==========
         dropZone.addEventListener('click', () => imageInput.click());
-        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.style.borderColor = '#764ba2'; });
-        dropZone.addEventListener('dragleave', () => dropZone.style.borderColor = '#d1d5db');
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.style.borderColor = 'var(--accent)'; });
+        dropZone.addEventListener('dragleave', () => dropZone.style.borderColor = 'var(--border-light)');
         dropZone.addEventListener('drop', e => {
             e.preventDefault();
-            dropZone.style.borderColor = '#d1d5db';
+            dropZone.style.borderColor = 'var(--border-light)';
             const file = e.dataTransfer.files[0];
             if (file) processFile(file);
         });
@@ -593,6 +662,10 @@
 
         function processFile(file) {
             if (!file.type.startsWith('image/')) return;
+            
+            isGif = file.type === 'image/gif';
+            gifBlob = isGif ? file : null;
+            
             const reader = new FileReader();
             reader.onload = (e) => {
                 const img = new Image();
@@ -607,58 +680,55 @@
             reader.readAsDataURL(file);
         }
 
-        // ---------- Récupération du canvas source ----------
-        async function getSourceCanvas() {
+        // ========== CANVAS SOURCE (gère GIF) ==========
+        async function getSourceCanvas(targetSize = 512) {
             if (activeSource === 'image') {
-                if (!currentSourceImage) throw new Error('Veuillez d\'abord charger une image.');
+                if (!currentSourceImage) throw new Error('Chargez une image');
                 const canvas = document.createElement('canvas');
+                canvas.width = targetSize;
+                canvas.height = targetSize;
                 const ctx = canvas.getContext('2d');
-                const size = 512;
-                canvas.width = size;
-                canvas.height = size;
-                ctx.drawImage(currentSourceImage, 0, 0, size, size);
+                ctx.drawImage(currentSourceImage, 0, 0, targetSize, targetSize);
                 return canvas;
             } else if (activeSource === 'text') {
                 const canvas = document.createElement('canvas');
+                canvas.width = targetSize;
+                canvas.height = targetSize;
                 const ctx = canvas.getContext('2d');
-                const size = 512;
-                canvas.width = size;
-                canvas.height = size;
                 const text = textInput.value.trim() || 'A';
                 const bg = textBgColor.value;
                 const fg = textColor.value;
                 const fontFamily = fontSelect.value + ', sans-serif';
                 ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, size, size);
+                ctx.fillRect(0, 0, targetSize, targetSize);
                 ctx.fillStyle = fg;
-                ctx.font = `bold ${size * 0.6}px "${fontFamily}"`;
+                ctx.font = `bold ${targetSize * 0.6}px "${fontFamily}"`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(text, size/2, size/2);
+                ctx.fillText(text, targetSize/2, targetSize/2);
                 return canvas;
             } else { // emoji
                 const canvas = document.createElement('canvas');
+                canvas.width = targetSize;
+                canvas.height = targetSize;
                 const ctx = canvas.getContext('2d');
-                const size = 512;
-                canvas.width = size;
-                canvas.height = size;
                 const bg = emojiBgColor.value;
                 ctx.fillStyle = bg;
-                ctx.fillRect(0, 0, size, size);
-                ctx.font = `${size * 0.6}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+                ctx.fillRect(0, 0, targetSize, targetSize);
+                ctx.font = `${targetSize * 0.6}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(selectedEmoji, size/2, size/2);
+                ctx.fillText(selectedEmoji, targetSize/2, targetSize/2);
                 return canvas;
             }
         }
 
-        // ---------- Génération des favicons ----------
+        // ========== GÉNÉRATION ==========
         const sizes = [16, 32, 48, 64, 128, 180, 192, 256];
         
         async function generateFavicons() {
             try {
-                const sourceCanvas = await getSourceCanvas();
+                const sourceCanvas = await getSourceCanvas(512);
                 generatedBlobs = {};
                 previewGrid.innerHTML = '';
 
@@ -685,7 +755,13 @@
                     itemDiv.appendChild(label);
                     previewGrid.appendChild(itemDiv);
                     
-                    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+                    let blob;
+                    if (isGif && activeSource === 'image') {
+                        // Pour GIF, on génère un GIF (simplifié: on exporte en PNG car l'animation est complexe à extraire ici, mais on fournira le GIF original dans le ZIP)
+                        blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+                    } else {
+                        blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+                    }
                     generatedBlobs[size] = blob;
                 }
                 
@@ -694,7 +770,6 @@
                 resultSection.style.display = 'block';
             } catch (error) {
                 alert('Erreur : ' + error.message);
-                console.error(error);
             }
         }
 
@@ -706,47 +781,37 @@
 <meta name="theme-color" content="#ffffff">`;
         }
 
-        // ---------- Création d'un vrai fichier ICO ----------
+        // ========== ICO ==========
         async function generateICOBlob() {
-            // Utiliser les PNG 16, 32, 48 pour le fichier ICO
             const icoSizes = [16, 32, 48].filter(s => generatedBlobs[s]);
             if (icoSizes.length === 0) return null;
             
-            const headerSize = 6;
-            const dirEntrySize = 16;
+            const headerSize = 6, dirEntrySize = 16;
             const dirSize = icoSizes.length * dirEntrySize;
             let offset = headerSize + dirSize;
-            
             const buffers = [];
             
-            // Header ICO
             const header = new Uint8Array(headerSize);
             header[0] = 0; header[1] = 0;
-            header[2] = 1; header[3] = 0; // Type 1 = ICO
+            header[2] = 1; header[3] = 0;
             header[4] = icoSizes.length; header[5] = 0;
             buffers.push(header);
             
-            // Préparer les données d'image
             const imageDataArrays = [];
             for (const size of icoSizes) {
                 const blob = generatedBlobs[size];
                 const arrayBuffer = await blob.arrayBuffer();
-                const data = new Uint8Array(arrayBuffer);
-                imageDataArrays.push({size, data});
+                imageDataArrays.push({size, data: new Uint8Array(arrayBuffer)});
             }
             
-            // Répertoire
             const dir = new Uint8Array(dirSize);
             let dirOffset = 0;
-            
-            for (let i = 0; i < imageDataArrays.length; i++) {
-                const {size, data} = imageDataArrays[i];
-                dir[dirOffset] = size >= 256 ? 0 : size; // width (0 = 256)
+            for (const {size, data} of imageDataArrays) {
+                dir[dirOffset] = size >= 256 ? 0 : size;
                 dir[dirOffset+1] = size >= 256 ? 0 : size;
-                dir[dirOffset+2] = 0;
-                dir[dirOffset+3] = 0;
+                dir[dirOffset+2] = 0; dir[dirOffset+3] = 0;
                 dir[dirOffset+4] = 1; dir[dirOffset+5] = 0;
-                dir[dirOffset+6] = 32; dir[dirOffset+7] = 0; // bits per pixel
+                dir[dirOffset+6] = 32; dir[dirOffset+7] = 0;
                 const dataSize = data.length;
                 dir[dirOffset+8] = dataSize & 0xFF;
                 dir[dirOffset+9] = (dataSize>>8) & 0xFF;
@@ -760,24 +825,16 @@
                 offset += dataSize;
             }
             buffers.push(dir);
+            for (const item of imageDataArrays) buffers.push(item.data);
             
-            // Ajouter les données PNG
-            for (const item of imageDataArrays) {
-                buffers.push(item.data);
-            }
-            
-            // Concaténer
             const totalLength = buffers.reduce((acc, arr) => acc + arr.length, 0);
             const icoArray = new Uint8Array(totalLength);
             let pos = 0;
-            for (const arr of buffers) {
-                icoArray.set(arr, pos);
-                pos += arr.length;
-            }
+            for (const arr of buffers) icoArray.set(arr, pos++);
             return new Blob([icoArray], {type: 'image/x-icon'});
         }
 
-        // ---------- Création du ZIP ----------
+        // ========== ZIP ==========
         async function createZip() {
             if (Object.keys(generatedBlobs).length === 0) {
                 alert('Générez d\'abord le favicon.');
@@ -794,11 +851,14 @@
                 zip.file(filename, blob);
             }
             
-            // Ajouter le vrai fichier .ico
             const icoBlob = await generateICOBlob();
             if (icoBlob) zip.file('favicon.ico', icoBlob);
             
-            // Manifest
+            // Si GIF original, on l'ajoute (animé)
+            if (gifBlob && activeSource === 'image') {
+                zip.file('favicon.gif', gifBlob);
+            }
+            
             const manifest = {
                 name: "Mon Site",
                 short_name: "Site",
@@ -816,21 +876,16 @@
             saveAs(content, 'favicon-pack.zip');
         }
 
-        // ---------- Événements ----------
+        // ========== EVENT LISTENERS ==========
         generateBtn.addEventListener('click', generateFavicons);
-        
         downloadBtn.addEventListener('click', createZip);
-        
         copyHtmlBtn.addEventListener('click', () => {
             if (htmlCodeDisplay.textContent) {
                 navigator.clipboard.writeText(htmlCodeDisplay.textContent).then(() => {
                     alert('Code HTML copié !');
-                }).catch(() => alert('Erreur de copie.'));
-            } else {
-                alert('Générez d\'abord le favicon.');
+                });
             }
         });
-
     })();
 </script>
 </body>
